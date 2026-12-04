@@ -1,3 +1,8 @@
+## Tip me!
+> 
+> It takes time and effort for me to make SimpleBoot work properly and be useful, and SimpleBoot is even tested on **actual, physical hardware**, that being my own phone.
+> You can tip me by going to my KoFi page here, and it would mean alot: https://ko-fi.com/mdaluz08
+
 > [!IMPORTANT]
 > **Magisk 31.1+:** Open Magisk → Superuser and grant SimpleBoot access before using it.
 > Magisk no longer displays an automatic permission prompt. Return to SimpleBoot and
