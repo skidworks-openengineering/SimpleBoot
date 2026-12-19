@@ -3,6 +3,7 @@ package skidworks.app.simpleboot.util
 import android.content.Context
 import com.topjohnwu.superuser.Shell
 import java.io.File
+import skidworks.app.simpleboot.R
 import skidworks.app.simpleboot.model.MountResult
 
 enum class MountMethod { AUTO, CONFIGFS, LEGACY, LOOPBACK, PIXEL }
@@ -27,14 +28,14 @@ object MountController {
         readOnly: Boolean = true
     ): MountResult {
         if (!readOnly && mode == UsbMode.CD_ROM && method != MountMethod.LOOPBACK) {
-            return MountResult(false, "CD-ROM is read-only. Select USB HDD for read/write access.")
+            return MountResult(false, context.getString(R.string.error_cdrom_read_only_write))
         }
-        if (!File(isoPath).isFile) return MountResult(false, "File does not exist.")
-        if (lun < 0) return MountResult(false, "Invalid LUN.")
-        if (!Shell.getShell().isRoot) return MountResult(false, "Root access is required.")
-        val bootId = read(bootIdPath) ?: return MountResult(false, "Could not identify this boot.")
+        if (!File(isoPath).isFile) return MountResult(false, context.getString(R.string.error_file_not_found))
+        if (lun < 0) return MountResult(false, context.getString(R.string.error_invalid_lun))
+        if (!Shell.getShell().isRoot) return MountResult(false, context.getString(R.string.error_root_required))
+        val bootId = read(bootIdPath) ?: return MountResult(false, context.getString(R.string.error_boot_identify))
         if (currentMount(context) != null) {
-            return MountResult(false, "Unmount the current image before mounting another.")
+            return MountResult(false, context.getString(R.string.error_unmount_before_mount))
         }
 
         val methods = if (method == MountMethod.AUTO) {
@@ -62,7 +63,7 @@ object MountController {
                 }
                 val loop = MountStateStore.load(context)?.loopDevice?.ifEmpty { null }
                 LogManager.logMount(context, File(isoPath).name, loop ?: backend.name)
-                return MountResult(true, "Mounted using ${backend.name}.", loop)
+                return MountResult(true, context.getString(R.string.mount_success, backend.name), loop)
             } catch (failure: MountFailure) {
                 error = failure.message.orEmpty()
                 LogManager.logToFile(context, "[mount] $backend: $error")
@@ -78,8 +79,8 @@ object MountController {
 
     @Synchronized
     fun unmount(context: Context): MountResult {
-        if (!Shell.getShell().isRoot) return MountResult(false, "Root access is required.")
-        val state = currentMount(context) ?: return MountResult(false, "Nothing is currently mounted.")
+        if (!Shell.getShell().isRoot) return MountResult(false, context.getString(R.string.error_root_required))
+        val state = currentMount(context) ?: return MountResult(false, context.getString(R.string.error_nothing_mounted))
         return release(context, state)
     }
 
@@ -235,10 +236,13 @@ object MountController {
             detachLoop(state)
             if (!MountStateStore.clear(context)) throw MountFailure("Could not clear mount state.")
             LogManager.logUnmount(context, File(state.filePath).name, state.loopDevice)
-            MountResult(true, "Unmount successful.")
+            MountResult(true, context.getString(R.string.unmount_success))
         } catch (failure: MountFailure) {
             LogManager.logToFile(context, "[unmount] ${failure.message}")
-            MountResult(false, "${failure.message} Retry unmount to finish cleanup.")
+            MountResult(
+                false,
+                context.getString(R.string.error_retry_unmount, failure.message.orEmpty())
+            )
         }
     }
 

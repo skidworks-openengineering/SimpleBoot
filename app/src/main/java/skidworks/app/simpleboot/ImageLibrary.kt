@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -70,20 +71,24 @@ import skidworks.app.simpleboot.util.UsbMode
 
 private val panelShape = RoundedCornerShape(12.dp)
 
-internal val MountMethod.displayName: String
-    get() = when (this) {
-        MountMethod.AUTO -> "Auto"
-        MountMethod.CONFIGFS -> "ConfigFS"
-        MountMethod.LEGACY -> "Legacy"
-        MountMethod.LOOPBACK -> "Loopback"
-        MountMethod.PIXEL -> "Pixel"
+@Composable
+internal fun MountMethod.displayName(): String = stringResource(
+    when (this) {
+        MountMethod.AUTO -> R.string.method_auto
+        MountMethod.CONFIGFS -> R.string.method_configfs
+        MountMethod.LEGACY -> R.string.method_legacy
+        MountMethod.LOOPBACK -> R.string.method_loopback
+        MountMethod.PIXEL -> R.string.method_pixel
     }
+)
 
-internal val UsbMode.displayName: String
-    get() = when (this) {
-        UsbMode.USB_HDD -> "USB HDD"
-        UsbMode.CD_ROM -> "CD-ROM"
+@Composable
+internal fun UsbMode.displayName(): String = stringResource(
+    when (this) {
+        UsbMode.USB_HDD -> R.string.usb_mode_hdd
+        UsbMode.CD_ROM -> R.string.usb_mode_cdrom
     }
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,7 +99,7 @@ internal fun SimpleBootTopBar(
     TopAppBar(
         title = {
             Text(
-                text = "SimpleBoot",
+                text = stringResource(R.string.top_bar_title),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -115,19 +120,19 @@ internal fun LibraryActions(
     var expanded by remember { mutableStateOf(false) }
     if (onAddBootable != null) {
         IconButton(onClick = onAddBootable, enabled = canAddBootable) {
-            Icon(Icons.Outlined.Add, contentDescription = "Add bootable")
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.action_add_bootable))
         }
     }
     IconButton(onClick = onShareLog) {
-        Icon(Icons.Outlined.Share, contentDescription = "Export log")
+        Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.action_export_log))
     }
     Box {
         IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
+            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Credits") },
+                text = { Text(stringResource(R.string.action_credits)) },
                 onClick = {
                     expanded = false
                     onCredits()
@@ -166,7 +171,7 @@ internal fun ImageLibrary(
             item { MountStatus(mounted, busy, importing) }
             item {
                 Text(
-                    text = "Available Images",
+                    text = stringResource(R.string.section_available_images),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp, bottom = 2.dp).semantics { heading() }
                 )
@@ -181,9 +186,12 @@ internal fun ImageLibrary(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("No images found", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Place ISO or IMG files in /sdcard/SimpleBootISOs, or tap + to add a bootable.",
+                                stringResource(R.string.empty_no_images),
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                stringResource(R.string.empty_no_images_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -229,23 +237,27 @@ private fun MountOptionsCard(
                     modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
-                Text("Mount Options", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Text(
+                    stringResource(R.string.mount_options),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() }
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MountOptionField(
-                    label = "Mount Method",
+                    label = stringResource(R.string.field_mount_method),
                     value = method,
                     options = MountMethod.entries,
-                    displayName = { it.displayName },
+                    displayName = { it.displayName() },
                     enabled = enabled,
                     onSelected = onMethodChange,
                     modifier = Modifier.weight(1f)
                 )
                 MountOptionField(
-                    label = "USB Method",
+                    label = stringResource(R.string.field_usb_method),
                     value = usbMode,
                     options = UsbMode.entries,
-                    displayName = { it.displayName },
+                    displayName = { it.displayName() },
                     enabled = enabled && method != MountMethod.LOOPBACK,
                     onSelected = onUsbModeChange,
                     modifier = Modifier.weight(1f)
@@ -261,7 +273,7 @@ internal fun <T> MountOptionField(
     label: String,
     value: T,
     options: List<T>,
-    displayName: (T) -> String,
+    displayName: @Composable (T) -> String,
     enabled: Boolean,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier
@@ -312,13 +324,15 @@ private fun MountStatus(mounted: MountStateStore.MountInfo?, busy: Boolean, impo
                     modifier = Modifier.size(24.dp)
                 )
                 Column(Modifier.weight(1f)) {
-                    val label = when {
-                        importing -> "Creating bootable image…"
-                        busy -> "Updating mount…"
-                        mounted == null -> "No image mounted"
-                        mounted.readOnly -> "Mounted read-only"
-                        else -> "Mounted read/write"
-                    }
+                    val label = stringResource(
+                        when {
+                            importing -> R.string.status_creating_image
+                            busy -> R.string.status_updating_mount
+                            mounted == null -> R.string.status_no_mount
+                            mounted.readOnly -> R.string.status_mounted_read_only
+                            else -> R.string.status_mounted_read_write
+                        }
+                    )
                     Text(label, style = MaterialTheme.typography.labelLarge)
                     if (!busy && mounted != null) {
                         Text(
@@ -365,7 +379,11 @@ private fun ImageRow(image: IsoFile, mounted: Boolean, enabled: Boolean, onClick
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                val sourceLabel = if (image.isNetboot) "Network boot" else image.extractedType?.displayName
+                val sourceLabel = if (image.isNetboot) {
+                    stringResource(R.string.label_network_boot)
+                } else {
+                    image.extractedType?.displayName
+                }
                 Text(
                     text = sourceLabel?.let { "$it · ${image.path}" } ?: image.path,
                     style = MaterialTheme.typography.bodySmall,
@@ -376,7 +394,11 @@ private fun ImageRow(image: IsoFile, mounted: Boolean, enabled: Boolean, onClick
             }
             if (mounted) {
                 Surface(color = colors.primary, contentColor = colors.onPrimary, shape = RoundedCornerShape(6.dp)) {
-                    Text("Mounted", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(6.dp))
+                    Text(
+                        stringResource(R.string.label_mounted),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(6.dp)
+                    )
                 }
             }
         }

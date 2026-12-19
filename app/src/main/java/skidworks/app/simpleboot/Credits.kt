@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,7 +54,7 @@ fun CreditsScreen(onBack: () -> Unit) {
                     IconButton(onClick = onBack) {
                         Icon(
                             painter = painterResource(id = R.drawable.baseline_skip_previous_24),
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -75,7 +76,7 @@ fun CreditsScreen(onBack: () -> Unit) {
                 // Skidworks logo
                 Image(
                     painter = painterResource(id = R.drawable.skidworks_logo),
-                    contentDescription = "Skidworks Logo",
+                    contentDescription = stringResource(R.string.credits_logo_description),
                     modifier = Modifier
                         .fillMaxWidth(0.8f)
                         .aspectRatio(3.2f)
@@ -87,7 +88,7 @@ fun CreditsScreen(onBack: () -> Unit) {
                 // Profile picture (Matthew DaLuz)
                 Image(
                     painter = painterResource(id = R.drawable.matthew_profile),
-                    contentDescription = "Matthew DaLuz",
+                    contentDescription = stringResource(R.string.credits_name),
                     modifier = Modifier
                         .size(112.dp)
                         .padding(bottom = 1.dp)
@@ -98,13 +99,14 @@ fun CreditsScreen(onBack: () -> Unit) {
                 )
 
                 Text(
-                    text = "Matthew DaLuz",
+                    text = stringResource(R.string.credits_name),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-                    text = "Lead Developer, Skidworks\nmatthewdaluz@skidworks.sh",
+                    text = stringResource(R.string.credits_role) + "\n" +
+                        stringResource(R.string.credits_email),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(vertical = 8.dp)
@@ -113,7 +115,7 @@ fun CreditsScreen(onBack: () -> Unit) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
                 Text(
-                    text = "SimpleBoot is a free and open-source Android application developed under Skidworks.",
+                    text = stringResource(R.string.credits_intro),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -121,7 +123,7 @@ fun CreditsScreen(onBack: () -> Unit) {
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Licensed under the GNU General Public License v3 (GPLv3).",
+                    text = stringResource(R.string.credits_license),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -133,13 +135,13 @@ fun CreditsScreen(onBack: () -> Unit) {
                     val intent = Intent(Intent.ACTION_VIEW, url)
                     context.startActivity(intent)
                 }) {
-                    Text("Visit Skidworks")
+                    Text(stringResource(R.string.credits_visit))
                 }
 
                 Spacer(modifier = Modifier.height(40.dp))
 
                 Text(
-                    text = "v${BuildConfig.VERSION_NAME}\n© 2026 Skidworks",
+                    text = stringResource(R.string.credits_version, BuildConfig.VERSION_NAME),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Light

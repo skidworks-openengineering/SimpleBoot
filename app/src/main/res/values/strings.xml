@@ -1,3 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SimpleBoot</string>
+    <!-- App name (brand, do not translate) -->
+    <string name="app_name" translatable="false">SimpleBoot</string>
+
+    <!-- Root / storage setup prompts -->
+    <string name="setup_checking_root">Checking root access…</string>
+    <string name="setup_root_required">Root access required</string>
+    <string name="setup_root_message">Grant SimpleBoot superuser access in your root manager.</string>
+    <string name="setup_root_action">Retry root access</string>
+    <string name="setup_storage_title">Allow file access</string>
+    <string name="setup_storage_message">SimpleBoot needs access to the ISO files, disk images, and extracted ISO folders on your device.</string>
+    <string name="setup_storage_action">Grant all-files access</string>
+
+    <!-- Top bar and menu actions -->
+    <string name="top_bar_title" translatable="false">SimpleBoot</string>
+    <string name="action_add_bootable">Add bootable</string>
+    <string name="action_export_log">Export log</string>
+    <string name="action_more_options">More options</string>
+    <string name="action_credits">Credits</string>
+    <string name="action_share_log">Share SimpleBoot Log</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_add">Add</string>
+    <string name="action_mount">Mount</string>
+    <string name="action_unmount">Unmount</string>
+    <string name="action_back">Back</string>
+    <string name="message_no_log_file">No log file available</string>
+
+    <!-- Image library -->
+    <string name="section_available_images">Available Images</string>
+    <string name="empty_no_images">No images found</string>
+    <string name="empty_no_images_hint">Place ISO or IMG files in /sdcard/SimpleBootISOs, or tap + to add a bootable.</string>
+    <string name="mount_options">Mount Options</string>
+    <string name="field_mount_method">Mount Method</string>
+    <string name="field_usb_method">USB Method</string>
+    <string name="status_creating_image">Creating bootable image…</string>
+    <string name="status_updating_mount">Updating mount…</string>
+    <string name="status_no_mount">No image mounted</string>
+    <string name="status_mounted_read_only">Mounted read-only</string>
+    <string name="status_mounted_read_write">Mounted read/write</string>
+    <string name="label_network_boot">Network boot</string>
+    <string name="label_mounted">Mounted</string>
+
+    <!-- Mount option values -->
+    <string name="method_auto">Auto</string>
+    <string name="method_configfs" translatable="false">ConfigFS</string>
+    <string name="method_legacy" translatable="false">Legacy</string>
+    <string name="method_loopback" translatable="false">Loopback</string>
+    <string name="method_pixel" translatable="false">Pixel</string>
+    <string name="usb_mode_hdd" translatable="false">USB HDD</string>
+    <string name="usb_mode_cdrom" translatable="false">CD-ROM</string>
+    <string name="access_read_only">Read-only</string>
+    <string name="access_read_write">Read/write</string>
+
+    <!-- Mount dialog -->
+    <string name="dialog_mount_title">Mount Options</string>
+    <string name="dialog_unmount_title">Unmount Image</string>
+    <string name="dialog_mount_method">Mount method: %1$s</string>
+    <string name="dialog_usb_method">USB method: %1$s</string>
+    <string name="dialog_writes_modify">Writes modify the original image.</string>
+    <string name="dialog_cdrom_read_only">CD-ROM is read-only. Select USB HDD to enable writes.</string>
+    <string name="dialog_eject_hint">Eject the drive on your computer before unmounting.</string>
+
+    <!-- Add bootable source dialog -->
+    <string name="dialog_add_bootable">Add bootable</string>
+    <string name="source_extracted_iso">Extracted ISO</string>
+    <string name="source_netboot_link">Network boot link</string>
+
+    <!-- Add extracted ISO dialog -->
+    <string name="dialog_add_extracted_iso">Add extracted ISO</string>
+    <string name="error_allow_file_access_folders">Allow file access to read /sdcard/SimpleBootables.</string>
+    <string name="status_looking_for_folders">Looking for folders…</string>
+    <string name="extract_no_folders">Extract an ISO into its own folder under /sdcard/SimpleBootables, then reopen this dialog.</string>
+    <string name="extract_intro">Create a USB HDD image for UEFI boot from a folder in /sdcard/SimpleBootables.</string>
+    <string name="field_extracted_folder">Extracted ISO folder</string>
+    <string name="field_iso_type">ISO type</string>
+    <string name="field_volume_label">Volume label (optional)</string>
+    <string name="volume_label_hint">Enter the media label if your distribution requires one.</string>
+    <string name="volume_label_invalid">Use up to 11 FAT32-compatible characters.</string>
+    <string name="iso_type_windows" translatable="false">Windows</string>
+    <string name="iso_type_linux" translatable="false">Linux</string>
+
+    <!-- Add netboot link dialog -->
+    <string name="dialog_add_netboot">Add network boot link</string>
+    <string name="field_https_link">HTTPS link</string>
+    <string name="netboot_hint">Use a direct link to an .efi file, iPXE script, or bootable .usb image.</string>
+
+    <!-- Import feedback messages -->
+    <string name="import_added_extracted">Added %1$s as a %2$s bootable image.</string>
+    <string name="import_added_netboot">Added %1$s as a network boot image.</string>
+    <string name="import_failed_generic">Could not create the bootable image.</string>
+    <string name="import_failed_access">Could not access the files needed to create the bootable image.</string>
+    <string name="import_unmounted">Unmounted %1$s</string>
+
+    <!-- Mount / unmount result messages -->
+    <string name="error_cdrom_read_only_write">CD-ROM is read-only. Select USB HDD for read/write access.</string>
+    <string name="error_file_not_found">File does not exist.</string>
+    <string name="error_invalid_lun">Invalid LUN.</string>
+    <string name="error_root_required">Root access is required.</string>
+    <string name="error_boot_identify">Could not identify this boot.</string>
+    <string name="error_unmount_before_mount">Unmount the current image before mounting another.</string>
+    <string name="mount_success">Mounted using %1$s.</string>
+    <string name="error_nothing_mounted">Nothing is currently mounted.</string>
+    <string name="unmount_success">Unmount successful.</string>
+    <string name="error_retry_unmount">%1$s Retry unmount to finish cleanup.</string>
+
+    <!-- Credits -->
+    <string name="credits_name" translatable="false">Matthew DaLuz</string>
+    <string name="credits_logo_description" translatable="false">Skidworks Logo</string>
+    <string name="credits_role">Lead Developer, Skidworks</string>
+    <string name="credits_email" translatable="false">matthewdaluz@skidworks.sh</string>
+    <string name="credits_intro">SimpleBoot is a free and open-source Android application developed under Skidworks.</string>
+    <string name="credits_license">Licensed under the GNU General Public License v3 (GPLv3).</string>
+    <string name="credits_visit">Visit Skidworks</string>
+    <string name="credits_version" translatable="false">v%1$s\n© 2026 Skidworks</string>
 </resources>

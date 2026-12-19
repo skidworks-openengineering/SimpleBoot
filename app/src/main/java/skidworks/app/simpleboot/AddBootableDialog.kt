@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import java.io.IOException
@@ -34,6 +36,7 @@ internal fun AddBootableDialog(
     onDismiss: () -> Unit,
     onAdd: (String, ExtractedIsoType, String) -> Unit
 ) {
+    val context = LocalContext.current
     var folders by remember { mutableStateOf<List<String>?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var selectedFolder by rememberSaveable { mutableStateOf<String?>(null) }
@@ -52,7 +55,7 @@ internal fun AddBootableDialog(
             loadError = e.message
         } catch (_: SecurityException) {
             folders = emptyList()
-            loadError = "Allow file access to read /sdcard/SimpleBootables."
+            loadError = context.getString(R.string.error_allow_file_access_folders)
         }
     }
 
@@ -64,7 +67,7 @@ internal fun AddBootableDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add extracted ISO") },
+        title = { Text(stringResource(R.string.dialog_add_extracted_iso)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -72,13 +75,13 @@ internal fun AddBootableDialog(
             ) {
                 when {
                     loadError != null -> Text(loadError.orEmpty())
-                    folders == null -> Text("Looking for folders…")
+                    folders == null -> Text(stringResource(R.string.status_looking_for_folders))
                     availableFolders.isEmpty() ->
-                        Text("Extract an ISO into its own folder under /sdcard/SimpleBootables, then reopen this dialog.")
+                        Text(stringResource(R.string.extract_no_folders))
                     else -> {
-                        Text("Create a USB HDD image for UEFI boot from a folder in /sdcard/SimpleBootables.")
+                        Text(stringResource(R.string.extract_intro))
                         MountOptionField<String?>(
-                            label = "Extracted ISO folder",
+                            label = stringResource(R.string.field_extracted_folder),
                             value = folder,
                             options = availableFolders,
                             displayName = { it.orEmpty() },
@@ -86,10 +89,17 @@ internal fun AddBootableDialog(
                             onSelected = { selectedFolder = it }
                         )
                         MountOptionField<ExtractedIsoType?>(
-                            label = "ISO type",
+                            label = stringResource(R.string.field_iso_type),
                             value = type,
                             options = ExtractedIsoType.entries,
-                            displayName = { it?.displayName.orEmpty() },
+                            displayName = { isoType ->
+                                if (isoType == null) "" else stringResource(
+                                    when (isoType) {
+                                        ExtractedIsoType.WINDOWS -> R.string.iso_type_windows
+                                        ExtractedIsoType.LINUX -> R.string.iso_type_linux
+                                    }
+                                )
+                            },
                             enabled = true,
                             onSelected = { selectedType = it }
                         )
@@ -97,10 +107,14 @@ internal fun AddBootableDialog(
                             OutlinedTextField(
                                 value = volumeLabel,
                                 onValueChange = { volumeLabel = it },
-                                label = { Text("Volume label (optional)") },
+                                label = { Text(stringResource(R.string.field_volume_label)) },
                                 supportingText = {
-                                    Text(if (validLabel) "Enter the media label if your distribution requires one."
-                                    else "Use up to 11 FAT32-compatible characters.")
+                                    Text(
+                                        stringResource(
+                                            if (validLabel) R.string.volume_label_hint
+                                            else R.string.volume_label_invalid
+                                        )
+                                    )
                                 },
                                 isError = !validLabel,
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
@@ -116,8 +130,8 @@ internal fun AddBootableDialog(
             Button(
                 onClick = { if (folder != null && type != null) onAdd(folder, type, label) },
                 enabled = folder != null && type != null && validLabel
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.action_add)) }
         },
-        dismissButton = { Button(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
