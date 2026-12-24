@@ -24,9 +24,16 @@ internal class BootableImportViewModel : ViewModel() {
         private set
 
     fun add(context: Context, folder: String, type: ExtractedIsoType, volumeLabel: String) {
-        importImage(context, "extracted ISO") {
+        val appContext = context.applicationContext
+        importImage(appContext, "extracted ISO") {
             StorageManager.importExtractedIso(folder, type, volumeLabel) { ensureActive() }
-            "Added $folder as a ${type.displayName} bootable image."
+            val typeName = appContext.getString(
+                when (type) {
+                    ExtractedIsoType.WINDOWS -> R.string.iso_type_windows
+                    ExtractedIsoType.LINUX -> R.string.iso_type_linux
+                }
+            )
+            appContext.getString(R.string.import_added_extracted, folder, typeName)
         }
     }
 
@@ -34,7 +41,7 @@ internal class BootableImportViewModel : ViewModel() {
         val appContext = context.applicationContext
         importImage(appContext, "network boot link") {
             val name = StorageManager.importNetbootLink(appContext, link) { ensureActive() }
-            "Added $name as a network boot image."
+            appContext.getString(R.string.import_added_netboot, name)
         }
     }
 
@@ -48,10 +55,10 @@ internal class BootableImportViewModel : ViewModel() {
                 message = withContext(Dispatchers.IO, block = import)
             } catch (e: IOException) {
                 LogManager.logToFile(appContext, "Could not import $source (${e.javaClass.simpleName})")
-                message = e.message ?: "Could not create the bootable image."
+                message = e.message ?: appContext.getString(R.string.import_failed_generic)
             } catch (_: SecurityException) {
                 LogManager.logToFile(appContext, "Could not access files for $source")
-                message = "Could not access the files needed to create the bootable image."
+                message = appContext.getString(R.string.import_failed_access)
             } finally {
                 importing = false
             }

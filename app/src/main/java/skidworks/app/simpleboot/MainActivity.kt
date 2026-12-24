@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -60,9 +61,11 @@ class MainActivity : ComponentActivity() {
                 } else {
                     Scaffold(topBar = { SimpleBootTopBar() }) { padding ->
                         SetupPrompt(
-                            title = if (checkingRoot) "Checking root access…" else "Root access required",
-                            message = "Grant SimpleBoot superuser access in your root manager.",
-                            action = "Retry root access",
+                            title = stringResource(
+                                if (checkingRoot) R.string.setup_checking_root else R.string.setup_root_required
+                            ),
+                            message = stringResource(R.string.setup_root_message),
+                            action = stringResource(R.string.setup_root_action),
                             enabled = !checkingRoot,
                             onClick = ::checkRoot,
                             modifier = Modifier.padding(padding)
@@ -148,7 +151,11 @@ private fun AppScreen(resumeCount: Int, bootableImport: BootableImportViewModel)
                     result to MountController.currentMount(context)
                 }
                 currentMount = mount
-                if (result.success && unmounting) "Unmounted ${iso.name}" else result.message
+                if (result.success && unmounting) {
+                    context.getString(R.string.import_unmounted, iso.name)
+                } else {
+                    result.message
+                }
             } finally {
                 operationInProgress = false
             }
@@ -170,9 +177,13 @@ private fun AppScreen(resumeCount: Int, bootableImport: BootableImportViewModel)
                     onShareLog = {
                         val intent = LogManager.exportLogFile(context)
                         if (intent != null) {
-                            context.startActivity(Intent.createChooser(intent, "Share SimpleBoot Log"))
+                            context.startActivity(
+                                Intent.createChooser(intent, context.getString(R.string.action_share_log))
+                            )
                         } else {
-                            coroutineScope.launch { snackbarHostState.showSnackbar("No log file available") }
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(context.getString(R.string.message_no_log_file))
+                            }
                         }
                     },
                     onCredits = { showCredits = true },
@@ -198,9 +209,9 @@ private fun AppScreen(resumeCount: Int, bootableImport: BootableImportViewModel)
             )
         } else {
             SetupPrompt(
-                title = "Allow file access",
-                message = "SimpleBoot needs access to the ISO files, disk images, and extracted ISO folders on your device.",
-                action = "Grant all-files access",
+                title = stringResource(R.string.setup_storage_title),
+                message = stringResource(R.string.setup_storage_message),
+                action = stringResource(R.string.setup_storage_action),
                 enabled = true,
                 onClick = {
                     val settings = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
@@ -247,24 +258,30 @@ private fun AppScreen(resumeCount: Int, bootableImport: BootableImportViewModel)
 
         AlertDialog(
             onDismissRequest = { selectedIso = null },
-            title = { Text(if (mounted == null) "Mount Options" else "Unmount Image") },
+            title = {
+                Text(
+                    stringResource(
+                        if (mounted == null) R.string.dialog_mount_title else R.string.dialog_unmount_title
+                    )
+                )
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(image.name)
                     if (mounted == null) {
-                        Text("Mount method: ${selectedMethod.displayName}")
-                        if (usesUsb) Text("USB method: ${mode.displayName}")
+                        Text(stringResource(R.string.dialog_mount_method, selectedMethod.displayName()))
+                        if (usesUsb) Text(stringResource(R.string.dialog_usb_method, mode.displayName()))
                         if (allowsWrite) {
                             Column(Modifier.selectableGroup()) {
-                                MountAccessOption("Read-only", readOnly) { readOnly = true }
-                                MountAccessOption("Read/write", !readOnly) { readOnly = false }
+                                MountAccessOption(stringResource(R.string.access_read_only), readOnly) { readOnly = true }
+                                MountAccessOption(stringResource(R.string.access_read_write), !readOnly) { readOnly = false }
                             }
-                            if (!readOnly) Text("Writes modify the original image.")
+                            if (!readOnly) Text(stringResource(R.string.dialog_writes_modify))
                         } else {
-                            Text("CD-ROM is read-only. Select USB HDD to enable writes.")
+                            Text(stringResource(R.string.dialog_cdrom_read_only))
                         }
                     } else if (!mounted.readOnly && mounted.method != MountMethod.LOOPBACK) {
-                        Text("Eject the drive on your computer before unmounting.")
+                        Text(stringResource(R.string.dialog_eject_hint))
                     }
                 }
             },
@@ -273,13 +290,15 @@ private fun AppScreen(resumeCount: Int, bootableImport: BootableImportViewModel)
                     LogManager.logToFile(context, "Mount action confirmed for ${image.name}")
                     handleMount(image, selectedMethod, mode, readOnly = readOnly || !allowsWrite)
                     selectedIso = null
-                }) { Text(if (mounted != null) "Unmount" else "Mount") }
+                }) {
+                    Text(stringResource(if (mounted != null) R.string.action_unmount else R.string.action_mount))
+                }
             },
             dismissButton = {
                 Button(onClick = {
                     LogManager.logToFile(context, "Mount dialog cancelled")
                     selectedIso = null
-                }) { Text("Cancel") }
+                }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
